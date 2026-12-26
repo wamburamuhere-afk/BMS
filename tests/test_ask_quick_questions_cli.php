@@ -280,6 +280,32 @@ $c = getControlPdo(); $db = controlDbName();
 $before = $c->query("SELECT id FROM support_articles")->fetchAll(PDO::FETCH_COLUMN); $cats = $c->query("SELECT id FROM support_categories")->fetchAll(PDO::FETCH_COLUMN);
 supportSeedMore($c, $db);
 ok('running the guide seed again adds nothing', supportSeedMore($c, $db) === 0);
+require_once "$root/core/help_nav.php";
+$en = array_column(supportStarterArticles(), 2); $tr = array_keys(supportStarterSwahili()); sort($en); sort($tr);
+ok('every starter guide has Swahili', $en === $tr, implode(' | ', array_merge(array_diff($en, $tr), array_diff($tr, $en))));
+$lost = [];
+foreach (supportStarterArticles() as [, , $ti, $bo]) {
+    preg_match_all('~\{nav:\w+\}~', $bo, $x); preg_match_all('~\{nav:\w+\}~', supportStarterSwahili()[$ti][1], $y);
+    if ($x[0] !== $y[0]) $lost[] = $ti;
+}
+ok('...with the same page links', !$lost, implode(' | ', $lost));
+$mk = function (string $tsw, string $extra) use ($c): int {
+    [, , $ti, $bo] = supportStarterArticles()[3];
+    $c->prepare("INSERT INTO support_articles (title_en, title_sw, body_en, page_keys, status) VALUES (?,?,?,'[\"pos\"]','published')")->execute([$ti, $tsw ?: null, str_replace("\n", "\r\n", $bo) . $extra]);
+    return (int)$c->lastInsertId();
+};
+$c->beginTransaction();
+$plain = $mk('', ''); $edited = $mk('', ' Changed by BJP.'); $own = $mk('Kichwa cha BJP', '');
+supportFillSwahili($c, $db);
+$row = fn(int $id) => $c->query("SELECT * FROM support_articles WHERE id = $id")->fetch(PDO::FETCH_ASSOC);
+$sel = supportArticleLocalized($row($plain), 'sw', true);
+ok('a published guide still in English gets Swahili title and answer', $sel['title'] === 'Uza kwa mkopo' && str_contains($sel['body'], 'chagua mteja'), json_encode($sel));
+ok('...English users still read English', supportArticleLocalized($row($plain), 'en', true)['title'] === 'Sell on credit (on account)');
+ok('a guide BJP edited or translated is not touched', $row($edited)['title_sw'] === null && $row($own)['title_sw'] === 'Kichwa cha BJP' && $row($own)['body_sw'] === null);
+ok('running it again changes nothing', supportFillSwahili($c, $db) === 0);
+$c->rollBack();
+$h = supportRenderBody("Tip: x", ['t' => fn($x) => $sw[$x] ?? $x]);
+ok('the Tip label is translated', str_contains($h, 'Kidokezo:'), $h);
 $bad = [];
 foreach ($c->query("SELECT * FROM support_articles WHERE body_sw IS NOT NULL")->fetchAll(PDO::FETCH_ASSOC) as $row) {
     if (in_array($row['id'], $before)) continue;

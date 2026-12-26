@@ -57,7 +57,7 @@ if (!function_exists('askWidgetRender')) {
             'how' => t('How can we help you today?'), 'popular' => t('Quick questions'), 'guides' => t('Guides'), 'more' => t('More questions'), 'less' => t('Show fewer'),
             'live' => t('From your own records, just now.'),
             'ph' => t('Type your question…'), 'send' => t('Send'), 'person' => t('Talk to a person'),
-            'found' => t('These guides may help:'), 'aiOffer' => t('Get an answer from AI'),
+            'found' => t('These guides may help:'), 'again' => t('Open this guide again:'), 'aiOffer' => t('Get an answer from AI'),
             'none' => t('I could not find a guide for that.'), 'noneHint' => t('You can talk to a person — we will reply here and by email.'),
             'thinking' => t('Thinking…'), 'error' => t('Help is not available right now. Please try again.'),
             'take' => t('Take me there'), 'restart' => t('Start over'), 'close' => t('Close'),
@@ -134,7 +134,8 @@ if (!function_exists('askWidgetRender')) {
     const QUICK = <?= json_encode(buildUrl('api/ai/ask_quick.php'), $J) ?>;
     // Typed "how do I…" questions look in the guides first; everything else is about the company's data.
     const HOWTO = /^\s*(how (do|to|can|should|does)\b|where\b|steps\b|help\b|jinsi\b|namna\b|nifanyeje|ninawezaje|nawezaje|wapi\b|nisaidie)/i;
-    const KEY = 'bmsAsk.v1.' + <?= json_encode((string)(int)$_SESSION['user_id'], $J) ?>;
+    // One chat per language: after a language change the chat starts again in the new one.
+    const KEY = 'bmsAsk.v1.' + <?= json_encode((int)$_SESSION['user_id'] . '.' . (function_exists('currentLanguage') ? currentLanguage() : 'en'), $J) ?>;
     const btn = document.getElementById('bmsAskBtn'), box = document.getElementById('bmsAskBox');
     if (!btn || !box) return;
     const AI = box.dataset.ai === '1';
@@ -269,7 +270,7 @@ if (!function_exists('askWidgetRender')) {
             const body = el('div'); body.innerHTML = a.html; w.appendChild(body);   // server-escaped, allow-listed tags only
             if (a.take) { const l = el('a', 'btn btn-sm btn-outline-primary mt-1', S.take + ' → ' + a.take.label); l.href = a.take.url; w.appendChild(l); }
             log.appendChild(w); scroll();
-            hist.push({ k: 'b', t: a.title }); save();
+            hist.push({ k: 'list', t: S.again, a: [{ id: id, title: a.title }] }); save();   // the body is not stored; the button brings it back
         }).catch(function () { t.remove(); add({ k: 'b', t: S.error }); }).finally(function () { setBusy(false); });
     }
     function aiAnswer(text) {
