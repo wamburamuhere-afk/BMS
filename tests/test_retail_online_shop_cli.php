@@ -123,6 +123,8 @@ require_once "$root/roots.php";
 ob_end_flush();
 require_once "$root/core/online_shop_schema.php";
 onlineShopEnsureSchema($pdo, function () {});
+require_once "$root/core/online_order_guard_schema.php";
+onlineOrderGuardEnsureSchema($pdo, function () {});
 require_once "$root/core/retail_online.php";
 require_once "$root/core/online_customer.php";
 const FX = 'ZZ RS Test';
@@ -139,6 +141,7 @@ function fx_cleanup(PDO $pdo): void {
         $pdo->exec("DELETE FROM stock_movements WHERE warehouse_id = $w");
         $pdo->exec("DELETE FROM pos_held_sales WHERE warehouse_id = $w");
         $pdo->exec("DELETE FROM restaurant_online_orders WHERE warehouse_id = $w");
+        $pdo->exec("DELETE FROM online_blocked_numbers WHERE warehouse_id = $w");
         $pdo->exec("DELETE FROM restaurant_tables WHERE warehouse_id = $w");
         $pdo->exec("DELETE FROM restaurant_floors WHERE warehouse_id = $w");
         $pdo->exec("DELETE FROM warehouses WHERE warehouse_id = $w");
@@ -270,6 +273,43 @@ rsPlaceOrder($pdo, $ctx, $b, FX . ' A', '0711000001', '', 'pickup', '', 'retail'
 rsPlaceOrder($pdo, $ctx, $b, FX . ' B', '0711000002', '', 'pickup', '', 'retail', $client);
 rsPlaceOrder($pdo, $ctx, $b, FX . ' C', '0711000003', '', 'pickup', '', 'retail', $client);
 ok(throwsUser(fn() => rsCheckLimits($pdo, $wid, $client), 'several orders'), 'a 4th open order from the same device is refused');
+// Fake orders: phone and connection limits, blocked numbers, known buyers
+ok(count(array_unique(array_map('rsPhoneKey', ['0759 123 456', '759123456', '255759123456', '+255 759-123-456', '+255 0759123456', '00255759123456']))) === 1 && rsPhoneKey('0000000') !== '' && rsPhoneKey('') === '',
+   'one phone number is one number however it is typed');
+$pdo->exec("DELETE FROM restaurant_online_orders WHERE warehouse_id = $wid2");
+$ctxB = ['warehouse' => ['warehouse_id' => $wid2] + $ctx['warehouse']] + $ctx;
+$send = fn(string $phone, string $dev, string $net = '') => (int)rsPlaceOrder($pdo, $ctxB, $b, FX . ' G', $phone, '', 'pickup', '', 'retail', hash('sha256', $dev), $net)['order_id'];
+$check = fn(string $phone, string $dev, string $net = '') => rsCheckLimits($pdo, $wid2, hash('sha256', $dev), $phone, $net);
+$passes = function (callable $f): bool { try { $f(); return true; } catch (RoUserError $e) { return false; } };
+$g1 = $send('0759123456', 'd1'); $send('+255759123456', 'd2'); $send('759 123 456', 'd3');
+ok(throwsUser(fn() => $check('255759123456', 'd4'), 'phone number') && $passes(fn() => $check('0759123457', 'd4')), 'a 4th open order from one phone number is refused on any device; another number passes');
+ok($passes(fn() => rsCheckLimits($pdo, $wid, hash('sha256', 'd4'), '0759123456')), 'the phone limit is per shop');
+$pdo->exec("UPDATE restaurant_online_orders SET status = 'cancelled' WHERE warehouse_id = $wid2");
+ok($passes(fn() => $check('0759123456', 'd4')), 'handled orders free the number again');
+$send('0759123456', 'd5'); $send('0759123456', 'd6'); $send('0759123456', 'd7');
+$pdo->exec("UPDATE restaurant_online_orders SET status = 'cancelled' WHERE warehouse_id = $wid2");
+ok(throwsUser(fn() => $check('0759123456', 'd8'), 'phone number'), 'order-and-cancel over and over stops at 6 in an hour');
+$pdo->exec("DELETE FROM restaurant_online_orders WHERE warehouse_id = $wid2");
+$n1 = rsNetHash($pdo, '41.59.1.2');
+ok($n1 !== rsNetHash($pdo, '41.59.1.3') && !str_contains($n1, '41.59') && rsNetHash($pdo, '2001:db8:1:2::1') === rsNetHash($pdo, '2001:db8:1:2:ffff::9') && rsNetHash($pdo, '2001:db8:1:3::1') !== rsNetHash($pdo, '2001:db8:1:2::1'),
+   'connection kept as a hash only; one IPv6 home counts as one');
+for ($i = 0; $i < RS_WAITING_PER_NET; $i++) $send('07600000' . (10 + $i), "n$i", $n1);
+ok(throwsUser(fn() => $check('0761000000', 'n99', $n1), 'busy') && $passes(fn() => $check('0761000000', 'n99', rsNetHash($pdo, '41.59.1.3'))), 'one connection with many numbers is stopped at 10 waiting; other connections pass');
+for ($i = RS_WAITING_PER_NET; $i < RS_OPEN_PER_SHOP; $i++) $send('07620000' . $i, "s$i", rsNetHash($pdo, "10.0.0.$i"));
+ok(throwsUser(fn() => $check('0763000000', 'new'), 'busy'), '40 waiting orders: an unknown number is refused');
+$kb = $send('0764000000', 'kb'); $pdo->exec("UPDATE restaurant_online_orders SET status = 'completed' WHERE order_id = $kb");
+ok($passes(fn() => $check('+255764000000', 'other', $n1)), '40 waiting orders: a number that bought online here before still gets in');
+$till = $ins("INSERT INTO customers (customer_code, customer_name, phone, customer_type, status, created_at) VALUES (?, ?, '0765 000 000', 'individual', 'active', NOW())", ['ZZRS-T' . random_int(1000, 9999), FX . ' Till Buyer']);
+ok(!rsIsKnownBuyer($pdo, $wid2, '0765000000'), 'a customer who never bought in this shop is not a known buyer');
+$pdo->exec("UPDATE restaurant_online_orders SET status = 'cancelled' WHERE warehouse_id = $wid2 AND status = 'pending'");
+$g1 = $send('0766777888', 'b1'); $g2 = $send('+255766777888', 'b2'); $pdo->exec("UPDATE restaurant_online_orders SET status = 'accepted' WHERE order_id = $g2"); $g3 = $send('766777888', 'b3');
+$gRow = $pdo->query("SELECT * FROM restaurant_online_orders WHERE order_id = $g1")->fetch(PDO::FETCH_ASSOC);
+$bl = rsBlockNumber($pdo, $gRow, $admin); $bl2 = rsBlockNumber($pdo, $gRow, $admin);
+$sts = $pdo->query("SELECT GROUP_CONCAT(status ORDER BY order_id) FROM restaurant_online_orders WHERE order_id IN ($g1,$g2,$g3)")->fetchColumn();
+ok($bl['new'] && !$bl2['new'] && $sts === 'rejected,accepted,rejected', 'blocking rejects the number\'s waiting orders, leaves accepted ones; twice is harmless');
+ok(throwsUser(fn() => $check('+255 766 777 888', 'fresh'), 'cannot take this order') && $passes(fn() => rsCheckLimits($pdo, $wid, hash('sha256', 'fresh'), '0766777888')), 'a blocked number is refused in any format, in that shop only');
+$pdo->exec("DELETE FROM online_blocked_numbers WHERE warehouse_id = $wid2"); $pdo->exec("DELETE FROM restaurant_online_orders WHERE warehouse_id = $wid2");
+
 ok(rsCustomerCancel($pdo, $wid, $placed['public_ref']) && !rsCustomerCancel($pdo, $wid, $placed['public_ref']), 'buyer can cancel a waiting order once');
 $c = $pdo->query("SELECT status, cancelled_by FROM restaurant_online_orders WHERE order_id = " . (int)$placed['order_id'])->fetch(PDO::FETCH_ASSOC);
 ok($c['status'] === 'cancelled' && $c['cancelled_by'] === 'customer', 'cancel recorded as by the customer');
@@ -532,7 +572,7 @@ if (rnModuleOn($pdo)) {
 } else {
     echo "  (restaurant module not entitled on this database — reminder check skipped)\n";
 }
-$audits = (int)$pdo->query("SELECT COUNT(*) FROM audit_logs WHERE action LIKE 'online_order_%' AND created_at >= '" . $T0 . "'")->fetchColumn();
+$audits = (int)$pdo->query("SELECT COUNT(*) FROM audit_logs WHERE (action LIKE 'online_order_%' OR action LIKE 'online_number_%') AND created_at >= '" . $T0 . "'")->fetchColumn();
 ok($audits >= 4, "every transition is in the audit log ($audits rows)");
 
 // ─── 4. Share shop (staff API) + the public shop page (buyer) ───────────────
@@ -738,6 +778,26 @@ $pdo->exec("UPDATE restaurant_online_orders SET created_at = NOW() - INTERVAL 25
 $sum = rsnRunFrequentChecks($pdo);
 [$c, $st] = http('GET', "$S2/o/{$R4['public_ref']}/status");
 ok(($sum['expired'] ?? 0) >= 1 && ($st['status'] ?? '') === 'cancelled' && ($st['cancelled_by'] ?? '') === 'system', 'after 24 h a waiting order expires and the buyer is told');
+
+// Block / unblock through the real screens
+$pdo->exec("DELETE FROM restaurant_online_orders WHERE warehouse_id = $wid");
+$placeOrder(['name' => FX . ' Prank', 'phone' => '0767 111 222']);
+$P1 = $pdo->query("SELECT * FROM restaurant_online_orders WHERE warehouse_id = $wid AND customer_name = '" . FX . " Prank'")->fetch(PDO::FETCH_ASSOC);
+ok($P1 && $P1['phone_key'] === '0767111222' && strlen((string)$P1['net_hash']) === 64, 'the order keeps the tidy number and the connection hash');
+[$c0] = http('POST', $OAPI, ['action' => 'block', 'order_id' => (int)$P1['order_id']]);
+[$c, $r] = http('POST', $OAPI, ['action' => 'block', 'order_id' => (int)$P1['order_id']], $uA);
+ok($c0 === 401 && $c === 200 && !empty($r['success']) && $order((int)$P1['order_id'])['status'] === 'rejected', 'Block this number: staff only; the waiting order is rejected');
+[$c, $r] = $placeOrder(['name' => FX . ' Prank 2', 'phone' => '+255767111222']);
+ok($c === 422 && stripos($r['message'] ?? '', 'call the shop') !== false && !stripos($r['message'], 'block'), 'the blocked buyer is asked politely to call the shop');
+[$c, $r] = http('GET', $OAPI, ['action' => 'list', 'warehouse_id' => $wid], $uA);
+$bid = (int)($r['blocked'][0]['id'] ?? 0);
+ok(count($r['blocked'] ?? []) === 1 && $r['blocked'][0]['phone'] === '0767111222' && ($r['data'][0]['blocked'] ?? false) === true, 'staff see the blocked number on the order and in the list');
+[$c, $r] = http('POST', $OAPI, ['action' => 'unblock', 'warehouse_id' => $wid2, 'block_id' => $bid], $uA);
+ok((int)$pdo->query("SELECT COUNT(*) FROM online_blocked_numbers WHERE block_id = $bid")->fetchColumn() === 1, 'a number cannot be unblocked through another shop');
+[$c, $r] = http('POST', $OAPI, ['action' => 'unblock', 'warehouse_id' => $wid, 'block_id' => $bid], $uA);
+[$c2] = $placeOrder(['name' => FX . ' Prank 3', 'phone' => '0767111222']);
+ok($c === 200 && $c2 === 200, 'Unblock: the number can order again');
+ok((int)$pdo->query("SELECT COUNT(*) FROM audit_logs WHERE action IN ('online_number_block','online_number_unblock') AND user_id = $uA AND created_at >= '$T0'")->fetchColumn() === 2, 'who blocked and unblocked is recorded');
 
 [$c, $page] = http('GET', '/shop_online_orders', [], $uA);
 ok($c === 200 && is_string($page) && str_contains($page, 'Online orders') && str_contains($page, 'shop_online_orders.php') && str_contains($page, 'openShareShop'), 'Online orders page opens for staff (with Share shop)');

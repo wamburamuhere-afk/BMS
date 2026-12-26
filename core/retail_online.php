@@ -17,6 +17,7 @@
 require_once __DIR__ . '/restaurant_online.php';
 require_once __DIR__ . '/pos_quantity.php';
 require_once __DIR__ . '/pos_price_groups.php';
+require_once __DIR__ . '/online_order_guard.php';
 
 const RS_MAX_LINES       = 30;
 const RS_MAX_QTY         = 999;
@@ -325,15 +326,31 @@ if (!function_exists('rsBuildOrder')) {
 }
 
 if (!function_exists('rsCheckLimits')) {
-    /** @throws RoUserError when a limit is reached */
-    function rsCheckLimits(PDO $pdo, int $warehouseId, string $clientHash): void
+    /**
+     * Blocked number, then the limits: device, phone number, internet connection, whole shop.
+     * A number that has bought here before skips the last two, so fake orders cannot shut good
+     * customers out; its own limit still holds.
+     * @throws RoUserError when the order may not be sent
+     */
+    function rsCheckLimits(PDO $pdo, int $warehouseId, string $clientHash, string $phone = '', string $netHash = ''): void
     {
+        $key = rsGuardReady($pdo) ? rsPhoneKey($phone) : '';
+        if (rsIsBlocked($pdo, $warehouseId, $key)) throw new RoUserError(t('We cannot take this order online. Please call the shop.'));
         $q = function (string $sql, array $a) use ($pdo): int { $s = $pdo->prepare($sql); $s->execute($a); return (int)$s->fetchColumn(); };
         if ($q("SELECT COUNT(*) FROM restaurant_online_orders WHERE client_hash = ? AND status IN ('pending','accepted','ready')", [$clientHash]) >= RS_OPEN_PER_CLIENT
             || $q("SELECT COUNT(*) FROM restaurant_online_orders WHERE client_hash = ? AND created_at >= (NOW() - INTERVAL 1 HOUR)", [$clientHash]) >= RS_HOURLY_PER_CLIENT) {
             throw new RoUserError(t('You have sent several orders already. Please wait for the shop to reply, or call the shop.'));
         }
-        if ($q("SELECT COUNT(*) FROM restaurant_online_orders WHERE warehouse_id = ? AND status = 'pending'", [$warehouseId]) >= RS_OPEN_PER_SHOP) {
+        if ($key !== ''
+            && ($q("SELECT COUNT(*) FROM restaurant_online_orders WHERE warehouse_id = ? AND phone_key = ? AND status IN ('pending','accepted','ready')", [$warehouseId, $key]) >= RS_OPEN_PER_PHONE
+                || $q("SELECT COUNT(*) FROM restaurant_online_orders WHERE warehouse_id = ? AND phone_key = ? AND created_at >= (NOW() - INTERVAL 1 HOUR)", [$warehouseId, $key]) >= RS_HOURLY_PER_PHONE)) {
+            throw new RoUserError(t('This phone number has sent several orders already. Please wait for the shop to reply, or call the shop.'));
+        }
+        $netFull = $netHash !== '' && rsGuardReady($pdo)
+            && ($q("SELECT COUNT(*) FROM restaurant_online_orders WHERE warehouse_id = ? AND net_hash = ? AND status = 'pending'", [$warehouseId, $netHash]) >= RS_WAITING_PER_NET
+                || $q("SELECT COUNT(*) FROM restaurant_online_orders WHERE warehouse_id = ? AND net_hash = ? AND created_at >= (NOW() - INTERVAL 1 HOUR)", [$warehouseId, $netHash]) >= RS_HOURLY_PER_NET);
+        $shopFull = $q("SELECT COUNT(*) FROM restaurant_online_orders WHERE warehouse_id = ? AND status = 'pending'", [$warehouseId]) >= RS_OPEN_PER_SHOP;
+        if (($netFull || $shopFull) && !rsIsKnownBuyer($pdo, $warehouseId, $key)) {
             throw new RoUserError(t('The shop is very busy right now. Please try again in a few minutes.'));
         }
     }
@@ -345,7 +362,7 @@ if (!function_exists('rsPlaceOrder')) {
      * @return array{public_ref:string, order_code:string, order_id:int}
      */
     function rsPlaceOrder(PDO $pdo, array $ctx, array $built, string $name, string $phone, string $note,
-                          string $fulfil, string $address, string $priceType, string $clientHash): array
+                          string $fulfil, string $address, string $priceType, string $clientHash, string $netHash = ''): array
     {
         $wid  = $ctx['warehouse']['warehouse_id'];
         $type = $fulfil === 'delivery' ? 'shop_delivery' : 'shop_pickup';
@@ -360,6 +377,10 @@ if (!function_exists('rsPlaceOrder')) {
                            $type === 'shop_delivery' ? $address : null, $priceType,
                            json_encode($built['items'], JSON_UNESCAPED_UNICODE), $built['subtotal'], $clientHash]);
             $id = (int)$pdo->lastInsertId();
+            if (rsGuardReady($pdo)) {
+                $pdo->prepare("UPDATE restaurant_online_orders SET phone_key = ?, net_hash = ? WHERE order_id = ?")
+                    ->execute([rsPhoneKey($phone) ?: null, $netHash !== '' ? $netHash : null, $id]);
+            }
             $code = RS_CODE_PREFIX . str_pad((string)($id % 10000), 4, '0', STR_PAD_LEFT);
             $pdo->prepare("UPDATE restaurant_online_orders SET order_code = ? WHERE order_id = ?")->execute([$code, $id]);
             $pdo->commit();

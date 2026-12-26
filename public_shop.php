@@ -76,9 +76,12 @@ if ($action === 'order') {
 
     try {
         $client = roClientHash($pdo);
-        rsCheckLimits($pdo, $shop['warehouse_id'], $client);
+        $net    = rsNetHash($pdo);
         $built  = rsBuildOrder($pdo, $shop, $in['lines'] ?? null, $priceType);
-        $placed = rsPlaceOrder($pdo, $ctx, $built, $name, $phone, $note, $fulfil, $address, $shop['wholesale'] ? $priceType : 'retail', $client);
+        $placed = rsOrderLock($pdo, $shop['warehouse_id'], function () use ($pdo, $shop, $ctx, $built, $name, $phone, $note, $fulfil, $address, $priceType, $client, $net) {
+            rsCheckLimits($pdo, $shop['warehouse_id'], $client, $phone, $net);
+            return rsPlaceOrder($pdo, $ctx, $built, $name, $phone, $note, $fulfil, $address, $shop['wholesale'] ? $priceType : 'retail', $client, $net);
+        });
     } catch (RoUserError $e) {
         $json(422, ['success' => false, 'message' => $e->getMessage()]);
     } catch (Throwable $e) {
