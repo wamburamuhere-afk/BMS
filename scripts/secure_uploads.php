@@ -42,6 +42,18 @@ if (!$check) {
     }
 }
 
+// What was matched, so the log shows whether it is real code or a photo's random bytes. The whole
+// file is read (up to 20 MB) and "<?php" comes first, so a chance match cannot hide real code.
+$pieces = function (string $path): array {
+    $body = (string)file_get_contents($path, false, null, 0, 20971520);
+    preg_match_all('/<\?php\s.{0,100}/is', $body, $a, PREG_OFFSET_CAPTURE);
+    preg_match_all('/<\?=\s*[`$(a-z].{0,100}/is', $body, $b, PREG_OFFSET_CAPTURE);
+    $all = array_merge($a[0], $b[0]); $out = [];
+    foreach (array_slice($all, 0, 5) as [$text, $at]) $out[] = "at byte $at of " . strlen($body) . ': ' . preg_replace('/[^\x20-\x7E]/', '.', $text);
+    if (count($all) > 5) $out[] = '… and ' . (count($all) - 5) . ' more';
+    return $out;
+};
+
 $found = []; $n = 0; $skipped = 0;
 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD);
 foreach ($it as $f) {
@@ -50,14 +62,17 @@ foreach ($it as $f) {
     if ($name === '.htaccess' || $f->getSize() === 0) continue;   // empty index.html placeholders are ours
     $n++;
     $rel = substr($f->getPathname(), strlen($dir) + 1);
-    if (preg_match('/\.((php\d*|phtml?|phar|pht|phps|shtml?|cgi)(\.|\s|$)|(pl|py|jsp|aspx?|sh|exe|bat|js|html?)$)/i', $name)) { $found[] = [$rel, 'program or web-page ending']; continue; }
+    if (preg_match('/\.((php\d*|phtml?|phar|pht|phps|shtml?|cgi)(\.|\s|$)|(pl|py|jsp|aspx?|sh|exe|bat|js|html?)$)/i', $name)) { $found[] = [$rel, 'program or web-page ending', []]; continue; }
     if (!$f->isReadable()) { $skipped++; continue; }
     if (preg_match('/\.(jpe?g|jfif|png|gif|webp|bmp|pdf|txt|csv|svg)$/i', $name)) {
         $head = (string)file_get_contents($f->getPathname(), false, null, 0, 262144);
-        if (preg_match('/<\?php\s|<\?=\s*[`$(a-z]/i', $head)) $found[] = [$rel, 'program code inside the file'];
+        if (preg_match('/<\?php\s|<\?=\s*[`$(a-z]/i', $head)) $found[] = [$rel, 'program code inside the file', $pieces($f->getPathname())];
     }
 }
 echo "secure_uploads: $n file(s) checked, " . count($found) . " suspicious" . ($skipped ? ", $skipped not readable" : '') . ". Nothing was deleted.\n";
-foreach (array_slice($found, 0, 50) as [$rel, $why]) echo '  ⚠️  ' . preg_replace('/[^\x20-\x7E]/', '?', $rel) . " — $why\n";
+foreach (array_slice($found, 0, 50) as [$rel, $why, $seen]) {
+    echo '  ⚠️  ' . preg_replace('/[^\x20-\x7E]/', '?', $rel) . " — $why\n";
+    foreach ($seen as $line) echo "       $line\n";
+}
 if (count($found) > 50) echo '  … and ' . (count($found) - 50) . " more\n";
 exit($failed ? 2 : ($found ? 1 : 0));
