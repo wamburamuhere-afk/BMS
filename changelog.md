@@ -1,5 +1,15 @@
 # BMS Changelog
 
+## 2026-12-26 — Online shop: buyer history on each order
+
+Staff could not see, before pressing Accept, whether a number had bought or failed to collect before.
+
+- `app/bms/stock/shop_online_orders.php`: under the buyer's phone, "New buyer", "Has not bought yet", "Bought N times" or, in red, "Did not collect N times". Tapping it opens the number's last 20 orders in this shop, with a link to the customer when there is one.
+- `core/online_order_guard.php`, `api/stock/shop_online_orders.php` (`action=history`): counts paid online orders and till sales to a customer with that number (a receipt counts once; voided sales and returns do not count). Each shop sees only its own history, and till sales follow the Sales history permission.
+- `lang/sw.php`, `tests/test_retail_online_shop_cli.php`. No database change.
+
+---
+
 ## 2026-12-26 — Online shop: limits against fake orders, and "Block this number"
 
 The limit followed the device only, so changing browser was enough to keep ordering; a shop could not stop a number; and 40 waiting orders shut every buyer out. Retail shop link only; the restaurant menu is unchanged. No SMS codes (owner's decision, cost).
