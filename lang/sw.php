@@ -5531,7 +5531,7 @@ return [
     'Plans' => 'Mipango',
     'Requests' => 'Maombi',
     'Choose a plan and a period, add extras if you need them, and send the request. BJP reviews it and the quotation appears here once approved. Pay the invoice and the plan applies automatically — an upgrade at once, a smaller plan when your current period ends.' => 'Chagua mpango na kipindi, ongeza nyongeza ukihitaji, kisha tuma ombi. BJP italipitia na nukuu ya bei itaonekana hapa ikishaidhinishwa. Lipa ankara na mpango utaanza wenyewe — kupanda kunaanza mara moja, mpango mdogo unaanza kipindi chako cha sasa kikiisha.',
-    'Invoices come from BJP. Pay by bank or M-Pesa using the details on the invoice; BJP records the payment and your access extends automatically.' => 'Ankara zinatoka BJP. Lipa kwa benki au M-Pesa ukitumia maelezo yaliyo kwenye ankara; BJP itarekodi malipo na muda wako utaongezeka wenyewe.',
+    'Payment methods are shown on each invoice. Once your payment is recorded, your access is extended automatically.' => 'Njia za malipo zimeonyeshwa kwenye kila ankara. Malipo yako yakisharekodiwa, muda wako wa matumizi utaongezwa moja kwa moja.',
     'For' => 'Kwa ajili ya',
     'Recorded' => 'Imerekodiwa',
     'Contract' => 'Mkataba',
