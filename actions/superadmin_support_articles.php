@@ -81,6 +81,10 @@ try {
             $role    = ($_POST['role'] ?? '') === 'staff' ? 'staff' : 'admin';
             $lang    = ($_POST['lang'] ?? '') === 'sw' ? 'sw' : 'en';
             $ctx = helpPreviewContext($product, $role);
+            if ($lang === 'sw') {   // menu paths and buttons as a Swahili reader sees them
+                $words = require __DIR__ . '/../lang/sw.php';
+                $ctx['t'] = fn(string $x) => $words[$x] ?? $x;
+            }
             $v['page_keys'] = array_values(array_filter($v['page_keys'], fn($k) => isset(helpNavCatalog()[$k])));
             $loc = supportArticleLocalized($v, $lang, !empty($ctx['simple']));
             sa_out(200, [

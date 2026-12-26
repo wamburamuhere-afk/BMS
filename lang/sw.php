@@ -6434,7 +6434,7 @@ return [
     'Paid now' => 'Umelipa sasa',
     'Pay by' => 'Lipa kabla ya',
     'New supplier' => 'Msambazaji mpya',
-    'Suppliers you owe' => 'Wasambazaji unaowadai',
+    'Suppliers you owe' => 'Wasambazaji wanaokudai',
     'What' => 'Nini',
     'You owe no supplier anything.' => 'Huna deni la msambazaji yeyote.',
     'Supplier name' => 'Jina la msambazaji',
@@ -18803,5 +18803,8 @@ return [
     'Contacted' => 'Amewasiliana',
     'Qualified' => 'Amefaa',
     'Open this guide again:' => 'Fungua mwongozo huu tena:',
+    'Buttons:' => 'Vitufe:',
+    'All guides' => 'Miongozo yote',
+    'a button, in the reader\'s language. {ui:A|B} = Smart BMS | shop wording.' => 'kitufe, kwa lugha ya msomaji. {ui:A|B} = maneno ya Smart BMS | ya duka.',
     'Tip' => 'Kidokezo',
 ];

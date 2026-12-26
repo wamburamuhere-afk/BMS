@@ -277,44 +277,39 @@ foreach ($mm[1] as $k) if (!isset($sw[stripslashes($k)])) $miss[] = $k;
 ok('every question, area and answer has Swahili', !$miss, implode(' | ', array_unique($miss)));
 require_once "$root/core/support_articles.php";
 $c = getControlPdo(); $db = controlDbName();
-$before = $c->query("SELECT id FROM support_articles")->fetchAll(PDO::FETCH_COLUMN); $cats = $c->query("SELECT id FROM support_categories")->fetchAll(PDO::FETCH_COLUMN);
-supportSeedMore($c, $db);
-ok('running the guide seed again adds nothing', supportSeedMore($c, $db) === 0);
-require_once "$root/core/help_nav.php";
-$en = array_column(supportStarterArticles(), 2); $tr = array_keys(supportStarterSwahili()); sort($en); sort($tr);
-ok('every starter guide has Swahili', $en === $tr, implode(' | ', array_merge(array_diff($en, $tr), array_diff($tr, $en))));
-$lost = [];
-foreach (supportStarterArticles() as [, , $ti, $bo]) {
-    preg_match_all('~\{nav:\w+\}~', $bo, $x); preg_match_all('~\{nav:\w+\}~', supportStarterSwahili()[$ti][1], $y);
-    if ($x[0] !== $y[0]) $lost[] = $ti;
-}
-ok('...with the same page links', !$lost, implode(' | ', $lost));
-$mk = function (string $tsw, string $extra) use ($c): int {
-    [, , $ti, $bo] = supportStarterArticles()[3];
-    $c->prepare("INSERT INTO support_articles (title_en, title_sw, body_en, page_keys, status) VALUES (?,?,?,'[\"pos\"]','published')")->execute([$ti, $tsw ?: null, str_replace("\n", "\r\n", $bo) . $extra]);
-    return (int)$c->lastInsertId();
-};
+$supSnap = []; foreach (['support_articles', 'support_categories'] as $t) $supSnap[$t] = $c->query("SELECT * FROM $t")->fetchAll(PDO::FETCH_ASSOC);
+supportSyncGuides($c, $db);
+ok('running the guide update again changes nothing', array_sum(supportSyncGuides($c, $db)) === 0);
 $c->beginTransaction();
-$plain = $mk('', ''); $edited = $mk('', ' Changed by BJP.'); $own = $mk('Kichwa cha BJP', '');
-supportFillSwahili($c, $db);
+$id = fn(string $t) => (int)$c->query('SELECT id FROM support_articles WHERE guide_key = ' . $c->quote($t))->fetchColumn();
 $row = fn(int $id) => $c->query("SELECT * FROM support_articles WHERE id = $id")->fetch(PDO::FETCH_ASSOC);
-$sel = supportArticleLocalized($row($plain), 'sw', true);
-ok('a published guide still in English gets Swahili title and answer', $sel['title'] === 'Uza kwa mkopo' && str_contains($sel['body'], 'chagua mteja'), json_encode($sel));
-ok('...English users still read English', supportArticleLocalized($row($plain), 'en', true)['title'] === 'Sell on credit (on account)');
-ok('a guide BJP edited or translated is not touched', $row($edited)['title_sw'] === null && $row($own)['title_sw'] === 'Kichwa cha BJP' && $row($own)['body_sw'] === null);
-ok('running it again changes nothing', supportFillSwahili($c, $db) === 0);
+[$ours, $edited, $own, $gone, $unpub, $renamed] = array_map($id, ['Make a quotation', 'Sell on credit (on account)', 'Add a product', 'Create a project', 'Add an employee', 'Set a budget and follow it']);
+$old = ['title_sw' => null, 'body_en' => 'Old text of ours'] + $row($ours);
+$c->prepare("UPDATE support_articles SET title_sw = NULL, body_en = ?, guide_hash = ?, status = 'draft', updated_by = NULL WHERE id = ?")->execute([$old['body_en'], supportGuideHash($old), $ours]);
+$c->exec("UPDATE support_articles SET body_en = CONCAT(body_en, ' Changed by BJP.') WHERE id = $edited");
+$c->exec("UPDATE support_articles SET title_sw = 'Kichwa cha BJP' WHERE id = $own");
+$c->exec("UPDATE support_articles SET status = 'archived', updated_by = 1 WHERE id = $gone");
+$c->exec("UPDATE support_articles SET status = 'draft', updated_by = 1 WHERE id = $unpub");
+$c->exec("UPDATE support_articles SET title_en = 'BJP name', updated_by = 1 WHERE id = $renamed");
+$n = supportSyncGuides($c, $db);
+ok('only our own old text is updated, and published', $n === ['added' => 0, 'updated' => 1, 'published' => 1] && $row($ours)['title_sw'] === 'Tengeneza nukuu ya bei' && $row($ours)['status'] === 'published', json_encode($n));
+ok('a guide BJP edited, translated or renamed is not touched', str_ends_with($row($edited)['body_en'], 'Changed by BJP.') && $row($own)['title_sw'] === 'Kichwa cha BJP' && $row($renamed)['title_en'] === 'BJP name');
+ok('archived stays archived, a draft BJP keeps back stays draft', $row($gone)['status'] === 'archived' && $row($unpub)['status'] === 'draft');
 $c->rollBack();
+$sel = supportArticleLocalized($row($id('Sell on credit (on account)')), 'sw', true);
+ok('Swahili users read Swahili, English users English', $sel['title'] === 'Uza kwa mkopo' && supportArticleLocalized($row($id('Sell on credit (on account)')), 'en', true)['title'] === 'Sell on credit (on account)', json_encode($sel));
 $h = supportRenderBody("Tip: x", ['t' => fn($x) => $sw[$x] ?? $x]);
 ok('the Tip label is translated', str_contains($h, 'Kidokezo:'), $h);
 $bad = [];
-foreach ($c->query("SELECT * FROM support_articles WHERE body_sw IS NOT NULL")->fetchAll(PDO::FETCH_ASSOC) as $row) {
-    if (in_array($row['id'], $before)) continue;
-    $row['page_keys'] = json_decode($row['page_keys'], true);
-    $v = supportValidateArticle($row, $c);
-    if (!$v['ok'] || $row['status'] !== 'draft' || trim((string)$row['title_sw']) === '') $bad[] = $row['title_en'] . json_encode($v['errors']);
+foreach (supportGuides() as $g) {
+    $v = supportValidateArticle(supportGuideRow($g) + ['page_keys' => $g[1]], $c);
+    if (!$v['ok']) $bad[] = $g[2] . json_encode($v['errors']);
 }
-ok('new guides are valid drafts in both languages', !$bad, implode(' | ', $bad));
-foreach ([['support_articles', $before], ['support_categories', $cats]] as [$t, $keep]) $c->exec("DELETE FROM $t WHERE id NOT IN (" . implode(',', array_map('intval', $keep ?: [0])) . ")");
+ok('every guide passes the editor\'s own checks', !$bad, implode(' | ', $bad));
+foreach ($supSnap as $t => $rows) {   // put both tables back as they were
+    $c->exec("DELETE FROM $t");
+    foreach ($rows as $r) $c->prepare("INSERT INTO $t (`" . implode('`,`', array_keys($r)) . '`) VALUES (' . implode(',', array_fill(0, count($r), '?')) . ')')->execute(array_values($r));
+}
 
 echo "\n" . str_repeat('-', 60) . "\n$pass passed, $fail failed\n";
 exit($fail ? 1 : 0);
